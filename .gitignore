@@ -1,9 +1,10 @@
-# 仅发布上位机与 AI 接口代码，其余硬件/文档目录不纳入仓库
+# 仅发布上位机、AI 接口与 CH32 固件代码，其余硬件/文档目录不纳入仓库
 /*
 !/.gitignore
 !/README.md
 !/上位机/
 !/AI接口/
+!/ch32代码/
 
 # Python 缓存与虚拟环境
 __pycache__/
@@ -17,6 +18,8 @@ venv/
 build/
 dist/
 *.spec
+obj/
+.mrs/
 
 # 运行期数据
 usbrelay_stats.json
