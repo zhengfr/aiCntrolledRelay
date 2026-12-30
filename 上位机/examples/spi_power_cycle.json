@@ -1,0 +1,21 @@
+{
+  "name": "SPI 上电循环",
+  "description": "上电后读取 SPI JEDEC ID 并采集逻辑波形，再断电循环；captures 保留最后一轮波形。",
+  "on_error": "stop",
+  "steps": [
+    {
+      "type": "repeat",
+      "count": 5,
+      "steps": [
+        {"type": "all_off"},
+        {"type": "on", "channel": 1},
+        {"type": "delay", "ms": 100},
+        {"type": "spi", "data": "9F000000"},
+        {"type": "logic", "rate_hz": 10000, "length": 256, "name": "spi_wave"},
+        {"type": "off", "channel": 1},
+        {"type": "delay", "ms": 100}
+      ]
+    },
+    {"type": "all_off"}
+  ]
+}

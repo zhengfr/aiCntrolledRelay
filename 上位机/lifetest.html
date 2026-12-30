@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>触点寿命测试 CH1 · 寿命测试报告</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.55 "Microsoft YaHei",-apple-system,sans-serif}
+main{max-width:1000px;margin:auto;padding:30px 20px}h1{margin:0 0 6px;font-size:26px}h2{font-size:16px;color:#79c0ff}
+.muted{color:#8b949e}.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px;margin:18px 0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.metric{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:12px}
+.metric b{display:block;font-size:24px;color:#58a6ff}.pass b{color:#3fb950}.fail b{color:#f85149}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid #30363d;text-align:left}
+th{color:#9da7b3}tr.bad td{background:#f8514915;color:#ffa198}
+.device th{width:180px}.error{border:1px solid #f85149;background:#f8514918;color:#ffa198;padding:12px;border-radius:8px}
+</style></head><body><main>
+<header><h1>触点寿命测试 CH1</h1>
+<div class="muted">IEC 61810-2:2017 · 2026-12-20 18:33:21</div></header>
+<section class="card"><h2>结果汇总</h2><div class="summary">
+<div class="metric pass"><span>判定</span><b>PASS</b></div>
+<div class="metric"><span>完成次数</span><b>50</b></div>
+<div class="metric"><span>目标次数</span><b>50</b></div>
+<div class="metric"><span>误动作</span><b>0</b></div>
+<div class="metric"><span>连续误动作</span><b>0</b></div>
+<div class="metric"><span>耗时</span><b>10.86s</b></div>
+</div>
+<p class="muted">判据：连续 2 次或累计
+6 次误动作判失效；反馈：
+AIN0；
+吸合 100 ms / 断开 100 ms。</p>
+</section>
+<section class="card"><h2>误动作记录</h2><table>
+<thead><tr><th>循环</th><th>相位</th><th>实际反馈</th><th>时间</th></tr></thead>
+<tbody><tr><td colspan="4" class="muted">无误动作</td></tr></tbody></table></section>
+<section class="card"><h2>设备信息</h2><table class="device"><tr><th>channels</th><td>8</td></tr><tr><th>firmware</th><td>1.4.0+1</td></tr><tr><th>firmware_tuple</th><td>[1, 4, 0, 1]</td></tr><tr><th>uptime_s</th><td>35</td></tr><tr><th>mask</th><td>0</td></tr><tr><th>active_mask</th><td>0</td></tr></table></section>
+</main></body></html>

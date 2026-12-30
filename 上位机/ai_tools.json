@@ -1,0 +1,568 @@
+{
+  "name": "ai_relay_8ch_ain8",
+  "description": "通过本机 HTTP API 控制 8 路继电器输出，并使用 AIN0~AIN7 做 ADC 电压采集、数字输入输出、SPI/I2C/UART 通信、逻辑分析、频率/计数、软件 PWM、通断测试与 JSON 测试序列。",
+  "base_url": "http://127.0.0.1:8765",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_get_status",
+        "description": "读取 8 路输出的当前状态、吸合时间、断开时间、剩余循环次数。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_set_channel",
+        "description": "立即吸合或断开指定通道（取消该通道已有定时）。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "channel": {"type": "integer", "minimum": 1, "maximum": 8, "description": "通道号 1~8"},
+            "state": {"type": "string", "enum": ["on", "off"], "description": "on=吸合，off=断开"}
+          },
+          "required": ["channel", "state"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_pulse",
+        "description": "单次脉冲：让指定通道吸合 on_ms 毫秒后自动断开。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "channel": {"type": "integer", "minimum": 1, "maximum": 8},
+            "on_ms": {"type": "integer", "minimum": 1, "maximum": 3600000, "default": 500, "description": "吸合时间（毫秒）"}
+          },
+          "required": ["channel", "on_ms"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_set_schedule",
+        "description": "设置指定通道的通断循环：按 on_ms 吸合、按 off_ms 断开，重复 repeat 次。定时在设备内部运行，上位机断开也继续。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "channel": {"type": "integer", "minimum": 1, "maximum": 8},
+            "on_ms": {"type": "integer", "minimum": 1, "maximum": 3600000, "description": "吸合时间（毫秒）"},
+            "off_ms": {"type": "integer", "minimum": 0, "maximum": 3600000, "description": "断开时间（毫秒）"},
+            "repeat": {"type": "integer", "minimum": 0, "maximum": 65535, "default": 0, "description": "循环次数，0 表示无限"},
+            "start_on": {"type": "boolean", "default": true, "description": "是否先导通再从断开开始循环"}
+          },
+          "required": ["channel", "on_ms", "off_ms"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_stop_schedule",
+        "description": "停止定时（继电器保持当前状态）。channel=0 表示停止全部通道的定时。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "channel": {"type": "integer", "minimum": 0, "maximum": 8, "default": 0}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_all",
+        "description": "全部通道同时吸合或断开。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "state": {"type": "string", "enum": ["on", "off"]}
+          },
+          "required": ["state"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_device_info",
+        "description": "读取设备连接状态、固件版本、序列号与运行时间。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_firmware_update",
+        "description": "使用本机固件文件在线升级设备固件（设备会自动进入 BOOT 并重启）。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {"type": "string", "description": "固件文件绝对路径，例如 E:\\pcb\\ai控制多路USB\\ch32x033程序\\obj\\app\\app.bin"}
+          },
+          "required": ["path"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ain_read_all",
+        "description": "读取 AIN0~AIN7 的模式、电平、ADC 原始值与电压（mV）。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ain_set_mode",
+        "description": "设置 AIN 引脚模式：adc=电压采集，din=数字输入，dout=数字输出。SPI/I2C/UART 请用对应总线工具。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pin": {"type": "integer", "minimum": 0, "maximum": 7, "description": "AIN 引脚号 0~7"},
+            "mode": {"type": "string", "enum": ["adc", "din", "dout"]},
+            "arg": {"type": "integer", "minimum": 0, "maximum": 7, "default": 0, "description": "ADC=采样码0~7；DIN=0浮空/1上拉/2下拉；DOUT=初始电平"}
+          },
+          "required": ["pin", "mode"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ain_write",
+        "description": "设置 AIN 数字输出电平（需先设为 dout 模式）。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pin": {"type": "integer", "minimum": 0, "maximum": 7},
+            "value": {"type": "integer", "enum": [0, 1], "description": "1=高电平，0=低电平"}
+          },
+          "required": ["pin", "value"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ain_adc_scan",
+        "description": "按位图扫描 AIN 的 ADC 原始值（bit0=AIN0）。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mask": {"type": "integer", "minimum": 0, "maximum": 255, "default": 255}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "spi_transfer",
+        "description": "SPI1 主机全双工收发：SCK=AIN5、MISO=AIN6、MOSI=AIN7，可用 AIN0~AIN4 作片选。返回 MISO 数据（十六进制）。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "data": {"type": "string", "description": "要发送的十六进制字符串，如 9F000000（1~56 字节）"},
+            "prescaler": {"type": "integer", "minimum": 0, "maximum": 7, "default": 4, "description": "时钟分频码：0=/2 1=/4 2=/8 3=/16 4=/32 5=/64 6=/128 7=/256"},
+            "cpol": {"type": "integer", "enum": [0, 1], "default": 0},
+            "cpha": {"type": "integer", "enum": [0, 1], "default": 0},
+            "cs_pin": {"type": "integer", "minimum": -1, "maximum": 4, "default": 4, "description": "片选 AIN0~AIN4，-1=不使用"},
+            "cs_active": {"type": "integer", "enum": [0, 1], "default": 0}
+          },
+          "required": ["data"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "i2c_transfer",
+        "description": "软件 I2C 主机读写：可任选两个 AIN 作 SCL/SDA（默认 AIN0/AIN1，需外部上拉）。op=0 写、1 读、2 写后读。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "addr": {"type": "string", "description": "7 位从机地址，如 0x50"},
+            "op": {"type": "integer", "enum": [0, 1, 2], "default": 0, "description": "0=写 1=读 2=写后读"},
+            "write": {"type": "string", "default": "", "description": "写数据十六进制，如 00"},
+            "read_len": {"type": "integer", "minimum": 0, "maximum": 56, "default": 0},
+            "scl": {"type": "integer", "minimum": 0, "maximum": 7, "default": 0},
+            "sda": {"type": "integer", "minimum": 0, "maximum": 7, "default": 1},
+            "speed_khz": {"type": "integer", "minimum": 10, "maximum": 400, "default": 100}
+          },
+          "required": ["addr", "op"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "uart_send",
+        "description": "通过 USART2（TX=AIN2/PA2，RX=AIN3/PA3）发送文本或十六进制数据。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {"type": "string", "description": "文本内容（UTF-8）"},
+            "data": {"type": "string", "description": "十六进制数据，与 text 二选一"},
+            "baud": {"type": "integer", "minimum": 1200, "maximum": 3000000, "default": 115200}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "uart_read",
+        "description": "读取 USART2 接收缓冲中的字节（十六进制）。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "max": {"type": "integer", "minimum": 1, "maximum": 56, "default": 56}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ain_voltmeter",
+        "description": "电压表：对 AIN0~AIN7 多次采样，返回每脚最小值/最大值/平均值（mV）与纹波，用于测量静态电压或观察波动。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mask": {"type": "integer", "minimum": 0, "maximum": 255, "default": 255, "description": "通道位图，bit0=AIN0"},
+            "samples": {"type": "integer", "minimum": 1, "maximum": 32, "default": 8, "description": "每脚采样次数"}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "logic_capture",
+        "description": "逻辑分析仪：一次完成 8 通道（AIN0~AIN7）同时采样并返回波形。返回每通道 0/1 序列与上升沿计数，可用于分析 PWM、串口、I2C、SPI 等数字时序。ADC 模式引脚会自动切换为数字输入，采完自动恢复。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "rate_hz": {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 1000, "description": "采样率 Hz，1Hz~1MHz"},
+            "length": {"type": "integer", "minimum": 16, "maximum": 1024, "default": 1024, "description": "采样点数"},
+            "channel": {"type": "integer", "minimum": 0, "maximum": 7, "description": "可选：只返回该通道的波形，省略则返回全部 8 通道"}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "spi_slave_setup",
+        "description": "把 AIN 扩展口配置成 SPI1 从机（SCK=AIN5、MISO=AIN6、MOSI=AIN7，片选可用 AIN0~AIN4 软件检测），并预装要返回给主机的数据。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tx": {"type": "string", "description": "预装发送数据（十六进制），主机读走时逐字节移出"},
+            "cpol": {"type": "integer", "enum": [0, 1], "default": 0},
+            "cpha": {"type": "integer", "enum": [0, 1], "default": 0},
+            "nss_pin": {"type": "integer", "minimum": -1, "maximum": 4, "default": -1, "description": "片选引脚 AIN0~AIN4，-1=不检测"},
+            "nss_active": {"type": "integer", "enum": [0, 1], "default": 0, "description": "片选有效电平，0=低有效"}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "spi_slave_read",
+        "description": "读取 SPI 从机收到的主机数据与状态（帧计数、是否溢出）。读取后缓冲清空。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "max": {"type": "integer", "minimum": 1, "maximum": 56, "default": 56}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "i2c_slave_setup",
+        "description": "把 AIN 扩展口配置成软件 I2C 从机（任选两个 AIN 作 SCL/SDA，需外部上拉），并预装主机读取时返回的数据。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tx": {"type": "string", "description": "预装发送数据（十六进制）"},
+            "addr": {"type": "string", "default": "0x20", "description": "7 位从机地址"},
+            "scl": {"type": "integer", "minimum": 0, "maximum": 7, "default": 0},
+            "sda": {"type": "integer", "minimum": 0, "maximum": 7, "default": 1}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "i2c_slave_read",
+        "description": "读取主机写入 I2C 从机的数据与状态机状态（idle/addr/rx/tx…）。读取后缓冲清空。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "max": {"type": "integer", "minimum": 1, "maximum": 56, "default": 56}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "counter_config",
+        "description": "配置 AIN 引脚为频率计或脉冲计数器：freq=按闸门测频率，count=累计上升沿，stop=停止。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pin": {"type": "integer", "minimum": 0, "maximum": 7},
+            "mode": {"type": "string", "enum": ["stop", "freq", "count"], "default": "freq"},
+            "gate_ms": {"type": "integer", "minimum": 10, "maximum": 10000, "default": 1000, "description": "频率模式的闸门时间（毫秒）"}
+          },
+          "required": ["pin"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "counter_read",
+        "description": "读取频率计/计数器结果：freq_hz（Hz）、gate_count（最近闸门计数）、total（累计）、done（闸门完成标志）。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pin": {"type": "integer", "minimum": 0, "maximum": 7}
+          },
+          "required": ["pin"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "pwm_config",
+        "description": "在 AIN 引脚输出软件 PWM/方波：1~500Hz、占空比 0~100%，最多 4 路同时；enable=false 停止。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pin": {"type": "integer", "minimum": 0, "maximum": 7},
+            "freq_hz": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
+            "duty": {"type": "integer", "minimum": 0, "maximum": 100, "default": 50},
+            "enable": {"type": "boolean", "default": true}
+          },
+          "required": ["pin"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "continuity_test",
+        "description": "通断粗测：内部上拉后读电平，closed=true 表示该引脚对地导通（短接/开关闭合）。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pin": {"type": "integer", "minimum": 0, "maximum": 7}
+          },
+          "required": ["pin"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_stats",
+        "description": "继电器寿命统计：device 为设备本次上电的各路吸合次数，lifetime 为上位机跨重启累计。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "sequence_run",
+        "description": "运行 JSON 测试序列（通断/采集/协议/断言/repeat 循环），wait=true 同步返回完整结果；波形可用 sequence_status 查询。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "object", "description": "序列定义：{name, on_error, steps:[{type:...}]}"},
+            "wait": {"type": "boolean", "default": true}
+          },
+          "required": ["sequence"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "sequence_status",
+        "description": "查询测试序列运行状态与最近一次结果摘要（含每步成败、断言、采集元信息）。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "protocol_decode",
+        "description": "解码 UART / Modbus RTU 数据：按功能码拆分帧、校验 CRC16、解析地址/寄存器/线圈/异常码。纯软件，不占用硬件。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "data": {"type": "string", "description": "十六进制字符串，如 01 03 02 12 34 B5 33"},
+            "frame": {"type": "string", "enum": ["modbus", "auto", "line", "raw", "fixed"], "default": "modbus"},
+            "delimiter": {"type": "string", "default": "\n"},
+            "length": {"type": "integer", "minimum": 1, "default": 0, "description": "fixed 模式的帧长"}
+          },
+          "required": ["data"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_list_devices",
+        "description": "枚举在线的 APP/BOOT 设备，返回序列号、PID、模式与当前选中标记，用于多机管理。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "relay_select_device",
+        "description": "按序列号切换目标设备；serial 留空恢复自动选择第一台。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "serial": {"type": "string", "default": ""}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "life_test_start",
+        "description": "启动触点寿命测试：循环吸合/断开指定通道，按 IEC 61810-2 连续 2 次或累计 6 次误动作判失效；可用 AIN 反馈判断触点实际动作。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "channel": {"type": "integer", "minimum": 1, "maximum": 8},
+            "cycles": {"type": "integer", "minimum": 1, "default": 100},
+            "on_ms": {"type": "integer", "minimum": 1, "default": 100},
+            "off_ms": {"type": "integer", "minimum": 0, "default": 100},
+            "verify_pin": {"type": "integer", "minimum": -1, "maximum": 7, "default": -1, "description": "反馈 AIN 引脚，-1=不接反馈"},
+            "max_consecutive": {"type": "integer", "default": 2},
+            "max_total": {"type": "integer", "default": 6}
+          },
+          "required": ["channel"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "life_test_status",
+        "description": "读取触点寿命测试进度与最近一次判定结果（PASS / FAIL / STOPPED、误动作统计）。",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "http_mapping": {
+    "relay_get_status": "GET /api/channels",
+    "relay_set_channel": "POST /api/channels/{channel}/on|off",
+    "relay_pulse": "POST /api/channels/{channel}/pulse",
+    "relay_set_schedule": "PUT /api/channels/{channel}/schedule",
+    "relay_stop_schedule": "POST /api/stop",
+    "relay_all": "POST /api/all",
+    "relay_device_info": "GET /api/device",
+    "relay_firmware_update": "POST /api/firmware/update",
+    "ain_read_all": "GET /api/ain",
+    "ain_set_mode": "POST /api/ain/{pin}/mode",
+    "ain_write": "POST /api/ain/{pin}/write",
+    "ain_adc_scan": "POST /api/ain/adc",
+    "ain_voltmeter": "GET /api/ain/volt?mask=255&samples=8",
+    "logic_capture": "POST /api/logic/capture",
+    "spi_transfer": "POST /api/spi/config + POST /api/spi/transfer",
+    "spi_slave_setup": "POST /api/spi/slave/config + POST /api/spi/slave/tx",
+    "spi_slave_read": "GET /api/spi/slave/rx + GET /api/spi/slave/status",
+    "i2c_transfer": "POST /api/i2c/config + POST /api/i2c/transfer",
+    "i2c_slave_setup": "POST /api/i2c/slave/config + POST /api/i2c/slave/tx",
+    "i2c_slave_read": "GET /api/i2c/slave/rx + GET /api/i2c/slave/status",
+    "uart_send": "POST /api/uart/config + POST /api/uart/tx",
+    "uart_read": "GET /api/uart/rx",
+    "counter_config": "POST /api/counter/config",
+    "counter_read": "GET /api/counter/read?pin={pin}",
+    "pwm_config": "POST /api/pwm/config",
+    "continuity_test": "POST /api/continuity",
+    "relay_stats": "GET /api/stats",
+    "sequence_run": "POST /api/sequence/run",
+    "sequence_status": "GET /api/sequence/status",
+    "protocol_decode": "POST /api/decode",
+    "relay_list_devices": "GET /api/devices",
+    "relay_select_device": "POST /api/device/select",
+    "life_test_start": "POST /api/lifetest/start",
+    "life_test_status": "GET /api/lifetest/status"
+  }
+}

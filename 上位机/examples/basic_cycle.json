@@ -1,0 +1,16 @@
+{
+  "name": "基础通断与采样",
+  "description": "CH1 通断循环、电压测量、一次逻辑采样和宽松电压断言。",
+  "on_error": "stop",
+  "steps": [
+    {"type": "on", "channel": 1},
+    {"type": "delay", "ms": 100},
+    {"type": "volt", "mask": 1, "samples": 8, "name": "ch1_voltage"},
+    {"type": "logic", "rate_hz": 1000, "length": 128, "name": "basic_wave"},
+    {"type": "assert", "source": "volt", "pin": 0, "min_mv": 0, "max_mv": 5000},
+    {"type": "schedule", "channel": 1, "on_ms": 200, "off_ms": 200, "repeat": 2, "start_on": true},
+    {"type": "delay", "ms": 850},
+    {"type": "stop", "channel": 1},
+    {"type": "all_off"}
+  ]
+}

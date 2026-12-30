@@ -1,0 +1,22 @@
+# 仅发布上位机与 AI 接口代码，其余硬件/文档目录不纳入仓库
+/*
+!/.gitignore
+!/README.md
+!/上位机/
+!/AI接口/
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# 打包与构建产物
+build/
+dist/
+*.spec
+
+# 运行期数据
+usbrelay_stats.json

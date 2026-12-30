@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- .NET 6/7/8 均可，按本机已安装的 SDK 改 TargetFramework -->
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>RelayDemo</AssemblyName>
+    <RootNamespace>RelayDemo</RootNamespace>
+  </PropertyGroup>
+
+</Project>
